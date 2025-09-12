@@ -8,33 +8,44 @@ router = APIRouter()
 @router.post("/validate", response_model=ValidationReport)
 async def validate_hypothesis(hypothesis: Hypothesis):
     """
-    Validates a user-submitted hypothesis against the Prolog knowledge base.
+    Validates a user-submitted hypothesis against the Prolog knowledge base
+    and calculates a confidence score from the p-value.
     """
     try:
         # Sanitize inputs for the Prolog query
         snp = hypothesis.snp.lower().replace("'", "\\'")
         trait = hypothesis.trait.lower().replace("'", "\\'")
         
-        # Use the pre-defined 'find_snps_for_trait' rule for a direct lookup
-        prolog_query = f"find_snps_for_trait('{trait}', '{snp}', PValue)."
+        # We need to query for PMID and PValue to build the report
+        prolog_query = f"association(PMID, '{snp}', _, '{trait}', PValue)."
         
-        # Execute the query via the centralized service
         solutions = prolog_service.run_query(prolog_query)
         
-        # Process results and build the report
         is_supported = len(solutions) > 0
-        evidence = [
-            ValidationResult(pmid=sol.get('PMID', 0), p_value_log=sol.get('PValue', 'na'))
-            for sol in solutions
-        ]
-        
-        # Example confidence score logic
+        evidence = []
         confidence = 0.0
-        if is_supported and any(isinstance(e.p_value_log, float) for e in evidence):
-            # A simple score based on the most significant p-value
-            min_p_value_log = min(e.p_value_log for e in evidence if isinstance(e.p_value_log, float))
-            confidence = min(1.0, -min_p_value_log / 50.0) # Normalize score
-            
+
+        if is_supported:
+            # --- MODIFICATION: Calculate confidence from p-value ---
+            valid_p_values = []
+            for sol in solutions:
+                # The p_value_log comes back from Prolog as 'PValue'
+                p_value_log = sol.get('PValue')
+                pmid = sol.get('PMID', 0) # Default to 0 if PMID not found
+                
+                # Add the raw evidence to our list for the report
+                evidence.append(ValidationResult(pmid=pmid, p_value_log=p_value_log if isinstance(p_value_log, float) else 'na'))
+                
+                # Only consider numeric p-values for calculation
+                if isinstance(p_value_log, float):
+                    valid_p_values.append(p_value_log)
+
+            if valid_p_values:
+                # Find the most significant (most negative) p-value
+                most_significant_log_p = min(valid_p_values)
+                # Normalize it to a 0-1 score. A score of -50 or lower is considered max confidence.
+                confidence = min(1.0, -most_significant_log_p / 50.0)
+        
         explanation = (
             f"Found {len(solutions)} supporting publication(s) for the association "
             f"between {hypothesis.snp} and {hypothesis.trait}."

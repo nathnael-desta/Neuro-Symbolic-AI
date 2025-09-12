@@ -18,6 +18,7 @@ export interface Hypothesis {
   snp: string;
   trait: string;
   categories: string[] | null;
+  confidence_score?: number | null;
 }
 
 export interface message {

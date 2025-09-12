@@ -18,6 +18,11 @@ export function SuggestionResult({ status, message, attempts, hypotheses, tested
   const isSuccess = status === 'success';
   const [showTested, setShowTested] = useState(false);
 
+  const ConfidenceBadge = ({ score }: { score: number | null | undefined }) => {
+    if (typeof score !== 'number') return null;
+    return <Badge variant="secondary">{(score * 100).toFixed(0)}%</Badge>;
+  };
+
   return (
     <Card className={isSuccess ? "border-blue-500" : "border-orange-500"}>
       <CardHeader>
@@ -40,8 +45,13 @@ export function SuggestionResult({ status, message, attempts, hypotheses, tested
                 <div className="space-y-2">
                   {hypotheses.map((hyp, i) => (
                     <div key={i} className="p-2 bg-secondary/50 rounded-md">
-                      <p className="font-mono text-sm font-bold">SNP: {hyp.snp}</p>
-                      <p className="text-sm text-muted-foreground">Trait: {hyp.trait.replace(/_/g, ' ')}</p>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <p className="font-mono text-sm font-bold">SNP: {hyp.snp}</p>
+                          <p className="text-sm text-muted-foreground">Trait: {hyp.trait.replace(/_/g, ' ')}</p>
+                        </div>
+                        <ConfidenceBadge score={hyp.confidence_score} />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -65,9 +75,14 @@ export function SuggestionResult({ status, message, attempts, hypotheses, tested
                 <ScrollArea className="h-40 w-full rounded-md border p-2 mt-2">
                   <div className="space-y-1">
                     {tested_hypotheses.map((hyp, i) => (
-                      <div key={i} className="text-xs text-muted-foreground font-mono truncate" title={`${hyp.snp}: ${hyp.trait.replace(/_/g, ' ')}`}>
-                        <p className="font-bold">{hyp.snp}</p>
-                        <p>{hyp.trait.replace(/_/g, ' ')}</p>
+                      <div key={i} className="text-xs text-muted-foreground font-mono p-1" title={`${hyp.snp}: ${hyp.trait.replace(/_/g, ' ')}`}>
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <p className="font-bold">{hyp.snp}</p>
+                            <p>{hyp.trait.replace(/_/g, ' ')}</p>
+                          </div>
+                          <ConfidenceBadge score={hyp.confidence_score} />
+                        </div>
                       </div>
                     ))}
                   </div>

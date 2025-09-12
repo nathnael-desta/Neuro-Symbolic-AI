@@ -11,6 +11,8 @@ class Hypothesis(BaseModel):
     """A user-defined hypothesis to be validated."""
     snp: str
     trait: str
+    # --- MODIFICATION: Added a field for the LLM's confidence score ---
+    confidence_score: Optional[float] = None
     categories: Optional[List[str]] = None
 
 class TopicRequest(BaseModel):

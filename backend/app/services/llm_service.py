@@ -27,7 +27,6 @@ except Exception as e:
     print(f"CRITICAL ERROR: Could not determine project root directory. {e}")
     PROLOG_KB_PATH = Path('data_processing/associations.pl')
 
-
 def parse_kb_for_filtering():
     """Parses the associations.pl file to create a lookup structure."""
     kb_data = {'by_category': {}, 'all_snps': set(), 'all_traits': set()}
@@ -59,7 +58,7 @@ PARSED_KB = parse_kb_for_filtering()
 
 def generate_and_validate_hypotheses_loop(topic: str, hypotheses_to_generate: int = 40) -> GenerationReport:
     """
-    Generates hypotheses using a stricter CoT prompt and detailed logging.
+    Generates hypotheses with confidence scores using a stricter CoT prompt.
     """
     print("\n--- [START] Hypothesis Generation and Validation ---")
     try:
@@ -85,9 +84,10 @@ def generate_and_validate_hypotheses_loop(topic: str, hypotheses_to_generate: in
         snp_sample = ", ".join(random.sample(snp_sample_list, min(len(snp_sample_list), 100)))
         trait_sample = ", ".join(random.sample(trait_sample_list, min(len(trait_sample_list), 100)))
         
+        # --- MODIFICATION: Updated prompt to ask for a confidence score ---
         prompt = f"""
         You are a genomic researcher. Your task is to generate {hypotheses_to_generate} plausible hypotheses related to the topic "{topic}".
-        First, you must reason step-by-step. Second, you must provide your final answer in a specific JSON format.
+        First, reason step-by-step. Second, provide your final answer in a specific JSON format.
 
         AVAILABLE VOCABULARY:
         - SNPs: [{snp_sample}]
@@ -97,16 +97,25 @@ def generate_and_validate_hypotheses_loop(topic: str, hypotheses_to_generate: in
         1.  Analyze the Topic: "{topic}".
         2.  Identify Relevant Traits from the "Traits" list.
         3.  Propose Connections with SNPs from the "SNPs" list.
+        4.  For each proposed hypothesis, estimate a "confidence_score" between 0.0 and 1.0 representing how plausible you believe the association is based on your general knowledge.
 
         FINAL OUTPUT FORMAT:
         After your reasoning, you MUST provide a final list of {hypotheses_to_generate} hypotheses as a clean JSON array enclosed in ```json ... ```.
-        Each object in the array MUST have exactly two keys: "snp" and "trait". Do not include any other text after the JSON block.
+        Each object in the array MUST have exactly three keys: "snp", "trait", and "confidence_score".
 
         EXAMPLE FINAL OUTPUT:
         ```json
         [
-          {{"snp": "rs12345", "trait": "example_trait_1"}},
-          {{"snp": "rs67890", "trait": "example_trait_2"}}
+          {{
+            "snp": "rs12345",
+            "trait": "example_trait_1",
+            "confidence_score": 0.85
+          }},
+          {{
+            "snp": "rs67890",
+            "trait": "example_trait_2",
+            "confidence_score": 0.60
+          }}
         ]
         ```
         
@@ -170,3 +179,4 @@ def generate_and_validate_hypotheses_loop(topic: str, hypotheses_to_generate: in
         hypotheses=failed_sample,
         tested_hypotheses=None
     )
+
