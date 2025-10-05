@@ -15,6 +15,13 @@ interface ValidationResultProps {
 }
 
 export function ValidationResult({ is_supported, supporting_evidence, confidence_score, explanation }: ValidationResultProps) {
+  
+  const getConfidenceColor = (score: number) => {
+    if (score > 0.6) return "bg-green-500 text-white";
+    if (score > 0.3) return "bg-yellow-500 text-black";
+    return "bg-red-500 text-white";
+  }
+
   return (
     <Card className={is_supported ? "border-green-500" : "border-red-500"}>
       <CardHeader>
@@ -26,7 +33,12 @@ export function ValidationResult({ is_supported, supporting_evidence, confidence
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-
+          <div>
+            <h4 className="font-semibold text-sm mb-2">Confidence Score</h4>
+            <Badge className={getConfidenceColor(confidence_score)}>
+              {(confidence_score * 100).toFixed(2)}%
+            </Badge>
+          </div>
           {is_supported && supporting_evidence && supporting_evidence.length > 0 && (
             <div>
               <h4 className="font-semibold text-sm mb-2">Supporting Evidence</h4>

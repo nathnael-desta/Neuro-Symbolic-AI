@@ -68,7 +68,7 @@ export const ChatInput = memo(({
         tabIndex={-1}
       />
 
-      <div className="absolute top-[-30px] right-0 flex items-center space-x-2">
+      <div className="absolute top-[-50px] right-0 flex items-center space-x-2">
         <Label htmlFor="suggest-mode">Suggest Hypotheses</Label>
         <Switch
           id="suggest-mode"

@@ -80,7 +80,7 @@ def generate_and_validate_hypotheses_loop(topic: str, hypotheses_to_generate: in
              return GenerationReport(status='failure', message=f"No vocabulary for topic '{topic}'.", attempts=0, hypotheses=[])
         print(f"[DEBUG] Vocabulary ready with {len(snp_sample_list)} SNPs and {len(trait_sample_list)} traits.")
 
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        model = genai.GenerativeModel('gemini-2.5-flash-lite')
         snp_sample = ", ".join(random.sample(snp_sample_list, min(len(snp_sample_list), 100)))
         trait_sample = ", ".join(random.sample(trait_sample_list, min(len(trait_sample_list), 100)))
         

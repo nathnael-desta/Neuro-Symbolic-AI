@@ -43,8 +43,8 @@ async def validate_hypothesis(hypothesis: Hypothesis):
             if valid_p_values:
                 # Find the most significant (most negative) p-value
                 most_significant_log_p = min(valid_p_values)
-                # Normalize it to a 0-1 score. A score of -50 or lower is considered max confidence.
-                confidence = min(1.0, -most_significant_log_p / 50.0)
+                # --- MODIFICATION: Made the score more generous by dividing by 20 instead of 50 ---
+                confidence = min(1.0, -most_significant_log_p / 20.0)
         
         explanation = (
             f"Found {len(solutions)} supporting publication(s) for the association "
@@ -65,3 +65,4 @@ async def validate_hypothesis(hypothesis: Hypothesis):
         # Log the exception for debugging
         print(f"Validation error: {e}")
         raise HTTPException(status_code=500, detail="An internal error occurred during validation.")
+

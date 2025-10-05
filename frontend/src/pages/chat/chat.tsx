@@ -14,7 +14,7 @@ import { message } from "@/interfaces/interfaces";
 import { Button } from "@/components/ui/button";
 
 const validationExamples = [
-  { snp: 'rs7825175', trait: 'thyroid_stimulating_hormone', label: 'TSH' },
+  { snp: 'rs10488172', trait: 'rw', label: 'Blood Pressure' },
   { snp: 'rs599839', trait: 'ldl', label: 'LDL Cholesterol' },
   { snp: 'rs429358', trait: 'alzheimers_disease', label: "Alzheimer's" },
   { snp: 'rs12946510', trait: 'coronary_heart_disease', label: 'Heart Disease' },
